@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>流量统计 · Roam &amp; Plate</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#203c33;font:14px/1.65 'Segoe UI','Microsoft YaHei',sans-serif}header{background:#193e31;color:white;padding:14px 5vw;display:flex;align-items:center;gap:18px}header b{font:23px Georgia,serif}header span{border-left:1px solid #769183;padding-left:18px;font-size:12px}main{max-width:1180px;margin:auto;padding:24px clamp(14px,4vw,50px) 42px}small,.crumb,#range{color:#62756a}.crumb{font-size:12px;margin-bottom:18px}.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.kicker{font-size:10px;letter-spacing:2px;font-weight:700;color:#597666}h1,h2,p{margin:0}h1{font-size:30px}h2{font-size:18px}.tag{background:#f9efda;color:#795b22;border-radius:20px;padding:3px 12px;font-size:12px}nav{margin:20px 0 14px}.group{background:#e5ebe4;padding:3px;border-radius:9px}button,select{font:inherit;cursor:pointer;color:#345846}button{border:0;border-radius:7px;padding:5px 13px;background:none}button[aria-pressed=true]{background:#175b48;color:white}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card,section,details{background:white;border:1px solid #dfe6dc;border-radius:12px;padding:18px 22px}.num{font:clamp(26px,4vw,43px)/1.35 Georgia,serif;color:#175b48;font-variant-numeric:tabular-nums}section,details{margin-top:16px}.legend{font-size:12px}.key{display:inline-block;width:20px;border-top:3px solid #175b48;vertical-align:middle;margin:0 5px}.key.uv{border-color:#b65c35;border-top-style:dashed}.scroll{overflow-x:auto}svg{display:block;width:100%;min-width:480px;height:auto}svg text{font:12px sans-serif;fill:#576b5f}table{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}td,th{padding:10px 8px;border-bottom:1px solid #e7ede6;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:12px;background:#f7f9f5;color:#5b7263}td small{display:block;overflow-wrap:anywhere}select{background:white;border:1px solid #cedbd0;border-radius:6px;padding:5px}summary{cursor:pointer;font-weight:600}details p{margin-top:6px}@media(max-width:600px){.stats{gap:5px}.card{padding:10px 7px}.card b{font-size:12px}.card small{font-size:10px}section,details{padding:14px 11px}td{font-size:12px}#range{font-size:12px}}
+</style><header><b>Roam &amp; Plate</b><span>内容管理后台</span></header><main><div class="crumb">网站总览　/　Roam &amp; Plate　/　流量统计</div><div class="row"><div><div class="kicker">SITE ANALYTICS</div><h1>网站流量统计</h1><small>英文内容站 · 仅统计公开页面</small></div><span class="tag">设计预览 · 示例数据</span></div><nav aria-label="统计周期"><div class="group"><button data-days="1">昨日</button><button data-days="7">近 7 天</button><button data-days="30">近 30 天</button></div><span id="range"></span></nav><div class="stats" aria-live="polite"><div class="card"><b>独立访客 UV</b><div class="num" id="uv"></div><small>所选周期内去重</small></div><div class="card"><b>浏览量 PV</b><div class="num" id="pv"></div><small>含重复浏览</small></div><div class="card"><b>人均浏览页次</b><div class="num" id="depth"></div><small>PV ÷ UV</small></div></div><section><div class="row"><div><h2>访问趋势</h2><small id="grain"></small></div><div class="legend"><i class="key"></i>浏览量 PV　<i class="key uv"></i>独立访客 UV</div></div><div class="scroll"><svg id="plot" viewBox="0 0 900 195" role="img" aria-label="浏览量和访客数趋势，详细数值见时段明细"></svg></div><details><summary>查看各时段明细</summary><table><thead><tr><th>时段</th><th>UV</th><th>PV</th></tr></thead><tbody id="points"></tbody></table></details></section><section><div class="row"><div><h2>热门页面</h2><small>哪些文章和栏目带来了最多访问？</small></div><label>排序　<select id="sort"><option value="pv">按浏览量 PV</option><option value="uv">按访客数 UV</option></select></label></div><table><thead><tr><th>页面</th><th>UV</th><th>PV</th><th>PV 占比</th></tr></thead><tbody id="ranking"></tbody></table></section><details><summary>统计口径与接入说明</summary><p>一次公开页面展示计 1 PV，刷新重新计数。同一站点、同一周期内，同一匿名浏览器标识只计 1 UV，不跨设备识别。每日 UV、各页面 UV 不能直接相加得到全站 UV。</p><p>按北京时间划分自然日，近 7 天和近 30 天均不含今天。拟排除后台、预览、静态资源和已识别的机器人。正式采集前应显示“尚未接入”，而不是零访问。</p></details></main><script>
+const pages=[['网站首页','/'],['Lisbon Three-Day Itinerary','/articles/lisbon-three-day-itinerary'],['Recipes','/category/recipes'],['Porto Two-Day Itinerary','/articles/porto-two-day-itinerary'],['Bolhão Market Visit Plan','/articles/bolhao-market-visit-plan']];
+const dates=Array.from({length:30},(_,index)=>new Date(Date.UTC(2026,9,20+index)).toISOString().slice(0,10));
+const channels=['自然搜索','付费广告','直接 / 来源未知','外部引荐','社交媒体'], devices=['手机','电脑','平板'];
+let seed=119;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const events=[],sessions=[];
+dates.forEach((date,index)=>{
+  const visits=Math.round(180+index*4+80*Math.sin(index*.92)+random()*60);
+  for(let visit=0;visit<visits;visit++){
+    const id=Math.floor(random()*4500),hour=Math.floor((random()+random())*12),views=1+Math.floor(random()*4);
+    const source=random(),channel=channels[source<.43?0:source<.64?1:source<.82?2:source<.93?3:4];
+    const device=devices[id%100<62?0:id%100<94?1:2];
+    const session={date,views,channel,device,seconds:0,entry:0};
+    for(let view=0;view<views;view++){
+      const draw=random(),page=draw<.31?0:draw<.56?1:draw<.75?2:draw<.9?3:4;
+      if(view===0)session.entry=page;
+      session.seconds+=Math.round(4+random()*82);
+      events.push({date,hour,id,page});
+    }
+    sessions.push(session);
+  }
+});
+const get=id=>document.getElementById(id),fmt=value=>value.toLocaleString('zh-CN'),stats=rows=>({uv:new Set(rows.map(row=>row.id)).size,pv:rows.length});let days=7;
+function render(){const selected=dates.slice(-days),rows=events.filter(row=>row.date>=selected[0]),total=stats(rows);get('uv').textContent=fmt(total.uv);get('pv').textContent=fmt(total.pv);get('depth').textContent=(total.pv/total.uv).toFixed(2);get('range').textContent=(days===1?selected[0]:selected[0]+' 至 '+selected.at(-1))+' · 北京时间';document.querySelectorAll('[data-days]').forEach(button=>button.setAttribute('aria-pressed',Number(button.dataset.days)===days));const hourly=days===1,keys=hourly?Array.from({length:24},(_,index)=>index):selected;const points=keys.map(key=>({...stats(rows.filter(row=>hourly?row.hour===key:row.date===key)),label:hourly?String(key).padStart(2,'0')+':00':key.slice(5)}));get('grain').textContent=hourly?'每小时 UV 与 PV':'每日 UV 与 PV';get('points').innerHTML=points.map(point=>`<tr><td>${point.label}</td><td>${fmt(point.uv)}</td><td>${fmt(point.pv)}</td></tr>`).join('');const step=Math.max(10,Math.ceil(Math.max(...points.map(point=>point.pv))/40)*10),x=index=>48+825*index/(points.length-1),y=value=>160-140*value/(4*step);let chart='';for(let tick=0;tick<=4;tick++){const pos=y(tick*step);chart+=`<line x1="48" x2="873" y1="${pos}" y2="${pos}" stroke="#e4ebe4"/><text x="40" y="${pos+4}" text-anchor="end">${tick*step}</text>`}for(const [key,color] of [['pv','#175b48'],['uv','#b65c35']]){chart+=`<polyline fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${key==='uv'?'7 4':'none'}" points="${points.map((point,index)=>x(index)+','+y(point[key])).join(' ')}"/>`};points.forEach((point,index)=>{if(index===points.length-1||index%Math.ceil(points.length/7)===0&&index<points.length-2)chart+=`<text x="${x(index)}" y="184" text-anchor="middle">${point.label}</text>`});get('plot').innerHTML=chart;const metric=get('sort').value;get('ranking').innerHTML=pages.map(([title,path],index)=>({title,path,...stats(rows.filter(row=>row.page===index))})).sort((first,second)=>second[metric]-first[metric]).map(page=>`<tr><td><b>${page.title}</b><small>${page.path}</small></td><td>${fmt(page.uv)}</td><td>${fmt(page.pv)}</td><td>${(page.pv/total.pv*100).toFixed(1)}%</td></tr>`).join('')}
+const overview=document.querySelector('.stats');
+overview.insertAdjacentHTML('beforeend',[
+  ['访问次数','visits','同一访客可访问多次'],
+  ['平均活跃时长','duration','每次访问的前台活跃时间'],
+  ['单页访问率','single','仅浏览 1 页的访问占比']
+].map(([title,key,note])=>`<div class="card"><b>${title}</b><div class="num" id="${key}"></div><small>${note}</small></div>`).join(''));
+const trafficPanels=[
+  ['channels','流量来源','访客从哪里进入网站？','渠道'],
+  ['devices','访问设备','访问来自手机、电脑还是平板？','设备'],
+  ['entries','入口页面','每次访问首次打开的页面，按进入次数排序。','首个页面']
+];
+document.querySelector('main > details').insertAdjacentHTML('beforebegin',
+  '<div class="breakdowns">'+trafficPanels.map(([key,title,note,label])=>`<section><h2>${title}</h2><small>${note}</small><table><thead><tr><th>${label}</th><th>访问次数</th><th>占比</th></tr></thead><tbody id="${key}"></tbody></table></section>`).join('')+'</div>');
+document.querySelector('main > details').insertAdjacentHTML('beforeend','<p>访问次数按会话计，同一访客可发起多次会话；拟在连续 30 分钟无活动后重新计次。平均活跃时长为页面在前台且活跃的累计时间 ÷ 会话数，不含后台挂机。单页访问率为只有 1 次页面浏览的会话占比，不等于读者未阅读内容。</p><p>来源、设备和入口页均按会话计数，占比的分母都是所选周期的访问次数。来源按访问开始时的推广标记、引荐信息归类；无法识别来源的流量与直接访问合并展示。付费广告表示广告带来的访问，不代表广告展示、点击或收入。</p>');
+function updateTraffic(){
+  const selected=sessions.filter(session=>session.date>=dates.at(-days)),count=selected.length;
+  const average=Math.round(selected.reduce((sum,session)=>sum+session.seconds,0)/count);
+  const pct=value=>(value/count*100).toFixed(1)+'%';
+  get('visits').textContent=fmt(count);
+  get('duration').textContent=Math.floor(average/60)+':'+String(average%60).padStart(2,'0');
+  get('duration').setAttribute('aria-label',Math.floor(average/60)+'分'+average%60+'秒');
+  get('single').textContent=pct(selected.filter(session=>session.views===1).length);
+  for(const [target,field,labels] of [['channels','channel',channels],['devices','device',devices],['entries','entry',pages.map((page,index)=>index)]]){
+    const totals=new Map(labels.map(label=>[label,0]));
+    selected.forEach(session=>totals.set(session[field],totals.get(session[field])+1));
+    get(target).innerHTML=[...totals].sort((first,second)=>second[1]-first[1]).map(([label,value])=>{
+      const name=field==='entry'?pages[label][0]:label;
+      return `<tr><td>${name}</td><td>${fmt(value)}</td><td><b>${pct(value)}</b><span class="meter"><i style="width:${pct(value)}"></i></span></td></tr>`;
+    }).join('');
+  }
+}
+function refresh(){render();updateTraffic()}
+document.querySelectorAll('[data-days]').forEach(button=>button.onclick=()=>{days=Number(button.dataset.days);refresh()});get('sort').onchange=render;refresh();
+</script><style>
+.breakdowns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.breakdowns section:last-child{grid-column:1/-1}.breakdowns th,.breakdowns td{vertical-align:middle}.breakdowns td:last-child{width:22%}.breakdowns td b{font-weight:500}.meter{display:block;height:4px;background:#edf2ec;border-radius:4px;margin-top:3px}.meter i{display:block;height:100%;border-radius:inherit;background:#51846a}
+@media(max-width:760px){.breakdowns{display:block}}@media(max-width:490px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></html>

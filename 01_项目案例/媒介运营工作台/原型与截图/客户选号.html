@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>客户选号 · MCN Ops Center</title>
+  <style>
+    :root { color-scheme: light; font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif; color: #192a29; background: #f2f5f3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .bar { border-bottom: 1px solid #dce6e1; background: #fff; }
+    .bar-inner, main { width: min(1120px, calc(100% - 48px)); margin: auto; }
+    .bar-inner { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; }
+    .mark { background: #163d35; color: #fff; padding: 8px 10px; border-radius: 10px; font: 700 13px system-ui; letter-spacing: .04em; }
+    .demo { color: #415d56; font-size: 13px; }
+    main { padding: 36px 0 54px; }
+    header { padding: 29px 30px; border-radius: 17px; background: #173c34; color: #fff; display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+    .eyebrow { margin: 0 0 7px; font-size: 13px; color: #b8d9cb; }
+    h1 { font-size: clamp(25px, 4vw, 36px); margin: 0 0 8px; }
+    .subtitle { color: #d8ece5; font-size: 14px; margin: 0; line-height: 1.6; }
+    .progress { flex: 0 0 172px; font-size: 14px; }
+    progress { display: block; margin-top: 8px; width: 100%; height: 8px; appearance: none; border: 0; background: #40645a; border-radius: 8px; }
+    progress::-webkit-progress-bar { background: #40645a; border-radius: 8px; }
+    progress::-webkit-progress-value { background: #b6e7c6; border-radius: 8px; }
+    progress::-moz-progress-bar { background: #b6e7c6; border-radius: 8px; }
+    form { margin-top: 22px; border: 1px solid #dce6e1; border-radius: 16px; background: #fff; overflow: hidden; }
+    .section-head { padding: 22px 24px 18px; }
+    h2 { margin: 0 0 6px; font-size: 20px; }
+    .muted { color: #526762; font-size: 13px; margin: 0; line-height: 1.65; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; min-width: 730px; border-collapse: collapse; text-align: left; }
+    thead { background: #edf3f0; color: #3b5650; font-size: 13px; }
+    th, td { padding: 13px 12px; border-bottom: 1px solid #e6eeea; }
+    th:first-child, td:first-child { padding-left: 24px; }
+    th:last-child, td:last-child { padding-right: 24px; }
+    td { height: 79px; font-size: 14px; }
+    .person { display: flex; gap: 11px; align-items: center; white-space: nowrap; }
+    .initial { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #dcece1; color: #244b3b; font-size: 15px; }
+    tr:nth-child(2) .initial { background: #f4e8d6; color: #664922; }
+    tr:nth-child(3) .initial { background: #e2e8f4; color: #384f73; }
+    .person small { display: block; margin-top: 4px; color: #526762; }
+    label { display: inline-block; }
+    select, input, button { font: inherit; }
+    select, input { border: 1px solid #cbdad3; background: #fff; color: #192a29; border-radius: 8px; padding: 8px; }
+    select { width: 94px; }
+    input { width: 100%; min-width: 128px; }
+    button { cursor: pointer; border: 0; border-radius: 8px; padding: 10px 15px; font-size: 14px; white-space: nowrap; }
+    button[type="submit"] { background: #206451; color: #fff; font-weight: 700; }
+    button[type="button"] { background: #eef3f0; color: #26473c; }
+    button:disabled { opacity: .58; cursor: default; }
+    :is(button, select, input):focus-visible { outline: 2px solid #206451; outline-offset: 3px; }
+    footer { padding: 17px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .buttons { display: flex; gap: 8px; }
+    .missing { color: #9b3222; }
+    @media (max-width: 640px) {
+      .bar-inner, main { width: calc(100% - 28px); }
+      main { padding-top: 20px; }
+      header { align-items: stretch; flex-direction: column; padding: 22px 18px; gap: 16px; }
+      .progress { flex-basis: auto; }
+      footer { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="bar-inner">
+      <div class="brand"><span class="mark">MCN</span><span>客户选号</span></div>
+      <span class="demo">作品集原型 · 示例数据</span>
+    </div>
+  </div>
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">项目名单 · 小红书</p>
+        <h1>周末轻露营推广</h1>
+        <p class="subtitle">请为本批达人逐一选择合作意向，提交后项目经理将收到结果。</p>
+      </div>
+      <div class="progress">
+        <label for="progress" id="count"></label>
+        <progress id="progress" value="0" max="3"></progress>
+      </div>
+    </header>
+    <form id="shortlist">
+      <div class="section-head">
+        <h2>候选达人</h2>
+        <p class="muted">所有候选均已通过项目审核。暂时无法确定的达人可选「待定」。</p>
+      </div>
+      <div class="table-scroll" tabindex="0" aria-label="候选达人表">
+        <table>
+          <thead>
+            <tr><th scope="col">达人</th><th scope="col">粉丝</th><th scope="col">合作形式</th><th scope="col">对客报价</th><th scope="col">选择意向</th><th scope="col">备注</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="person"><span class="initial" aria-hidden="true">杉</span><span><b>杉野周末</b><small>户外徒步</small></span></div></td>
+              <td>8.2 万</td><td>视频</td><td>¥3,600</td><td><select aria-label="杉野周末意向"></select></td>
+              <td><input aria-label="杉野周末备注" placeholder="选填" maxlength="100"></td>
+            </tr>
+            <tr>
+              <td><div class="person"><span class="initial" aria-hidden="true">禾</span><span><b>禾禾去野餐</b><small>轻露营</small></span></div></td>
+              <td>5.6 万</td><td>图文</td><td>¥2,400</td><td><select aria-label="禾禾去野餐意向"></select></td>
+              <td><input aria-label="禾禾去野餐备注" placeholder="选填" maxlength="100"></td>
+            </tr>
+            <tr>
+              <td><div class="person"><span class="initial" aria-hidden="true">北</span><span><b>北边有风</b><small>城市周边</small></span></div></td>
+              <td>10.3 万</td><td>视频</td><td>¥4,800</td><td><select aria-label="北边有风意向"></select></td>
+              <td><input aria-label="北边有风备注" placeholder="选填" maxlength="100"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <footer>
+        <p class="muted" id="message" role="status">提交后意向和备注会锁定。</p>
+        <div class="buttons">
+          <button type="button" id="reset">重置示例</button>
+          <button type="submit" id="submit">提交选择</button>
+        </div>
+      </footer>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector("#shortlist");
+    const fields = Array.from(form.querySelectorAll("select"));
+    const notes = Array.from(form.querySelectorAll("input"));
+    const submit = document.querySelector("#submit");
+    const message = document.querySelector("#message");
+    const count = document.querySelector("#count");
+    const progress = document.querySelector("#progress");
+    const initial = ["选中", "待定", ""];
+
+    for (const field of fields) {
+      for (const choice of ["", "选中", "不选", "待定"]) {
+        field.add(new Option(choice || "请选择", choice));
+      }
+    }
+
+    function refreshProgress() {
+      const completed = fields.filter(field => field.value).length;
+      progress.value = completed;
+      count.textContent = `已填写 ${completed} / ${fields.length} 行`;
+      return fields.length - completed;
+    }
+
+    function setMessage(text, missing = false) {
+      message.textContent = text;
+      message.classList.toggle("missing", missing);
+    }
+
+    function resetDemo() {
+      fields.forEach((field, index) => {
+        field.disabled = false;
+        field.value = initial[index];
+      });
+      notes.forEach(note => {
+        note.disabled = false;
+        note.value = "";
+      });
+      submit.disabled = false;
+      submit.textContent = "提交选择";
+      setMessage("提交后意向和备注会锁定。");
+      refreshProgress();
+    }
+
+    form.addEventListener("change", () => {
+      refreshProgress();
+      setMessage("提交后意向和备注会锁定。");
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const remaining = refreshProgress();
+      if (remaining) {
+        setMessage(`还有 ${remaining} 位达人未选择意向。`, true);
+        fields.find(field => !field.value).focus();
+        return;
+      }
+      for (const field of [...fields, ...notes]) field.disabled = true;
+      submit.disabled = true;
+      submit.textContent = "已提交";
+      setMessage("选择已提交，意向与备注已锁定。");
+    });
+
+    document.querySelector("#reset").addEventListener("click", resetDemo);
+    resetDemo();
+  </script>
+</body>
+</html>
